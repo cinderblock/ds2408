@@ -29,6 +29,7 @@ function setBit(x: number, bit: number, value: boolean | undefined) {
 export type Options = {
   loopDelay: number;
   verificationLoops: number;
+  releaseActivityBlankingPeriod: number;
 };
 
 export default class DS2408 {
@@ -36,6 +37,7 @@ export default class DS2408 {
   private verificationLoops: number;
   private outputs: number;
   private activityListeners: ActivityListener[];
+  private blankingEndTime?: Date;
 
   constructor(serial?: string, loopDelay?: number, verificationLoops?: number);
   constructor(serial?: string, loopDelay?: Options);
@@ -43,6 +45,7 @@ export default class DS2408 {
     serial?: string,
     loopDelay: number | Options = 100,
     verificationLoops = 2,
+    releaseActivityBlankingPeriod = 0
   ) {
     if (!serial) {
       serial = readdirSync(devicesDir).find(s => s.startsWith('29-'));
@@ -56,6 +59,7 @@ export default class DS2408 {
 
     if (typeof loopDelay == 'object') {
       verificationLoops = loopDelay.verificationLoops;
+      releaseActivityBlankingPeriod = loopDelay.releaseActivityBlankingPeriod;
       loopDelay = loopDelay.loopDelay;
     }
 
